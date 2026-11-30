@@ -12,6 +12,7 @@ test: build/test
 	python3 tests/test_zmk.py
 	python3 tests/test_corpus.py
 	python3 tests/test_langmap.py
+	! command -v archmap >/dev/null || archmap check .
 
 build:
 	mkdir -p build
