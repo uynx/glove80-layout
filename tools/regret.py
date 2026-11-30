@@ -9,7 +9,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-# Must match the defaults in src/main.cpp and the list in tools/sweep.sh.
+# Must match the defaults in src/model.hpp and the list in tools/sweep.sh.
 DEFAULTS = {"effort": 1, "sfb": 4, "sfs": 1.5, "scissor": 5, "half_scissor": 1.5, "wide_jump": 2, "lsb": 1, "inroll": -0.6,
             "outroll": -0.3, "ring_pinky": 0.5, "roll3": -0.3, "redirect": 1.5, "bad_redirect": 1.5, "layer_switch": 1.5, "layer_boundary": 0.75}
 

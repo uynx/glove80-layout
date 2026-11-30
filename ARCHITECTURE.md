@@ -49,6 +49,7 @@ graph TD
 | `kl` | `kl.hpp` |
 | `langmap` | Print a Neovim langmap that makes every base-layer key act as its QWERTY key in normal mode. |
 | `main` | `main.cpp` |
+| `model` | `model.hpp` |
 | `regret` | Score every layout from a sweep under every sweep setting and rank them by worst-case regret. |
 | `sweep` | Optimize once per weight setting: the defaults, then each weight at 0.5x and 1.5x. |
 | `zmk` | Turn a layout file into a Glove80 ZMK keymap. |
@@ -61,10 +62,13 @@ graph LR
   kl
   langmap
   main
+  model
   regret
   sweep
   zmk
   langmap --> zmk
   main --> kl
+  main --> model
+  model --> kl
 ```
 <!-- archmap:end -->

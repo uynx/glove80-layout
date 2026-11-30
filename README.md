@@ -14,7 +14,7 @@ Scraped text is full of things nobody actually typed, so `corpus/build.py` clean
 
 ## How it scores a layout
 
-The score adds up key effort, same finger bigrams (scaled by how far the finger travels) and skipgrams, scissors, wide jumps, lateral stretches and redirects, and subtracts a bonus for inward and outward rolls, which is smaller for ring to pinky rolls. A roll only counts when both keys are on the same layer, since the thumb press in between breaks it. Switching layers costs extra, but less next to Space or Enter, where it falls at a word boundary. Every weight can be changed from the command line with `-w name=value`, and the defaults are at the top of `src/main.cpp`.
+The score adds up key effort, same finger bigrams (scaled by how far the finger travels) and skipgrams, scissors, wide jumps, lateral stretches and redirects, and subtracts a bonus for inward and outward rolls, which is smaller for ring to pinky rolls. A roll only counts when both keys are on the same layer, since the thumb press in between breaks it. Switching layers costs extra, but less next to Space or Enter, where it falls at a word boundary. Every weight can be changed from the command line with `-w name=value`, and the defaults are at the top of `src/model.hpp`.
 
 To pick the weights, `tools/sweep.sh` optimizes once with the defaults and once with each of the 15 swept weights (`thumb_sfb` stays fixed) at half and one and a half times its value, and `tools/regret.py` scores every resulting layout under all 31 settings. The layout from the default weights came within 0.79% of the best layout under every setting, which shows that the result doesn't depend much on the exact weights I chose.
 

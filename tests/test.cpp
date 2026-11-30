@@ -1,7 +1,9 @@
 #undef NDEBUG
 #include "../src/kl.hpp"
+#include "../src/model.hpp"
 #include <cassert>
 #include <cstdio>
+#include <sstream>
 
 using namespace kl;
 
@@ -133,6 +135,84 @@ static void anneal_finds_brute_force_optimum() {
     assert(near(r.score, best));
 }
 
+static bool close(double a, double b) { return std::fabs(a - b) < 1e-6; }
+
+static void qwerty_letters_land_on_touch_typing_fingers() {
+    Model m = build_model(Weights{}, "free", true);
+    std::istringstream in("base:\n"
+                          "· · · · · ·   · · · · · ·\n"
+                          "⇥ q w e r t   y u i o p ·\n"
+                          "⎋ a s d f g   h j k l · ·\n"
+                          "· z x c v b   n m · · · ·\n");
+    Layout L = parse_layout(m, in, true);
+    enum { LEFT, RIGHT };
+    enum { PINKY, RING, MIDDLE, INDEX };
+    struct { int hand, finger; const char* letters; } touch[] = {
+        {LEFT, PINKY, "qaz"}, {LEFT, RING, "wsx"}, {LEFT, MIDDLE, "edc"}, {LEFT, INDEX, "rfvtgb"},
+        {RIGHT, INDEX, "yhnujm"}, {RIGHT, MIDDLE, "ik"}, {RIGHT, RING, "ol"}, {RIGHT, PINKY, "p"},
+    };
+    for (auto& t : touch)
+        for (const char* c = t.letters; *c; c++) {
+            int p = L.pos[char_index(*c)];
+            assert(p >= 0 && p < NP && hand_of(p) == t.hand && finger(p) == t.finger);
+        }
+}
+
+static void letters_stay_on_base_and_firmware_keys_stay_free() {
+    Model m = build_model(Weights{}, "free", false);
+    const int S = m.nslots;
+    auto open = [&](char c, int s) { return m.allowed[char_index(c) * S + s] != 0; };
+    int tab = key(0, 1, 0), esc = key(0, 2, 0);
+    for (char c : ALPHA) assert(!open(c, tab) && !open(c, esc));
+    for (int s = 0; s < S; s++) {
+        for (char c = 'a'; c <= 'z'; c++) assert(!open(c, s) || (s < NP && !is_thumb(s)));
+        for (char c = '0'; c <= '9'; c++) assert(!open(c, s) || s >= NP);
+    }
+    assert(open('e', key(0, 2, 3)) && open('7', NP + key(1, 2, 3)));
+    for (char c : {' ', '\n'}) {
+        int s = m.pinned[char_index(c)];
+        assert(s >= 0 && s < NP && is_thumb(s) && hand_of(s) == 1);
+    }
+}
+
+static void same_finger_bigram_costs_weight_times_distance() {
+    Weights w;
+    w.sfb = 4;
+    Model m = build_model(w, "free", false);
+    auto bi = [&](int a, int b) { return m.bi[a * m.nslots + b]; };
+    int home = key(0, 2, 4), top = key(0, 1, 4), bottom = key(0, 3, 4), top_inner = key(0, 1, 5);
+    assert(close(bi(home, top), 4));
+    assert(close(bi(top, bottom), 8));
+    assert(close(bi(home, top_inner), 4 * std::sqrt(2.0)));
+    assert(bi(home, key(1, 1, 4)) == 0);
+}
+
+static void rolls_earn_no_bonus_across_layers() {
+    Weights w;
+    w.inroll = -0.6, w.outroll = -0.3, w.ring_pinky = 0.5, w.roll3 = -0.3, w.layer_switch = 1.5;
+    Model m = build_model(w, "free", false);
+    const int S = m.nslots;
+    auto bi = [&](int a, int b) { return m.bi[a * S + b]; };
+    auto tri = [&](int a, int b, int c) { return m.tri[(size_t(a) * S + b) * S + c]; };
+    int pinky = key(0, 2, 1), ring = key(0, 2, 2), middle = key(0, 2, 3), pointer = key(0, 2, 4);
+    assert(close(bi(ring, middle), -0.6));
+    assert(close(bi(middle, ring), -0.3));
+    assert(close(bi(pinky, ring), -0.6 * 0.5));
+    assert(close(bi(ring, NP + middle), 1.5));
+    assert(close(bi(NP + ring, middle), 1.5));
+    assert(close(tri(ring, middle, pointer), -0.3));
+    assert(tri(ring, NP + middle, pointer) == 0);
+}
+
+static void layout_text_round_trips() {
+    Model m = build_model(Weights{}, "free", false);
+    std::mt19937_64 rng(3);
+    Layout L = random_layout(m, rng);
+    std::stringstream text;
+    print_layout(L, text);
+    assert(parse_layout(m, text).pos == L.pos);
+}
+
 int main() {
     counts_tiny_text();
     unknown_byte_breaks_context();
@@ -140,5 +220,10 @@ int main() {
     toy_score_matches_hand_computation();
     swap_delta_matches_full_rescore();
     anneal_finds_brute_force_optimum();
+    qwerty_letters_land_on_touch_typing_fingers();
+    letters_stay_on_base_and_firmware_keys_stay_free();
+    same_finger_bigram_costs_weight_times_distance();
+    rolls_earn_no_bonus_across_layers();
+    layout_text_round_trips();
     std::puts("ok");
 }
