@@ -23,12 +23,12 @@ graph TD
 
   main --> kl
   langmap --> zmk
-  main -. reads corpus.txt .-> corpus
-  sweep -. runs build/kl .-> main
-  regret -. runs build/kl .-> main
-  regret -. reads the sweep's layouts .-> sweep
-  zmk -. reads layouts/best.txt .-> main
-  firmware -. holds the keymap zmk prints .-> zmk
+  main -.->|"reads corpus.txt"| corpus
+  sweep -.->|"runs build/kl"| main
+  regret -.->|"runs build/kl"| main
+  regret -.->|"reads the sweep's layouts"| sweep
+  zmk -.->|"reads layouts/best.txt"| main
+  firmware -.->|"holds the keymap zmk prints"| zmk
   corpus --> sources[(Reddit, essays, arXiv and pinned code repos)]:::external
   cmini --> cminirepo[(cmini layout files)]:::external
   classDef external stroke-dasharray: 4
