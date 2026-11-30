@@ -1,4 +1,4 @@
-Design: approved 2026-11-30 4178d00172de
+Design: draft, awaiting approval
 
 # Architecture
 
@@ -12,7 +12,8 @@ A dotted arrow is a link through a file or a built program, which the check cann
 graph TD
   %% archmap: public descend=src,tools
   corpus["corpus<br/>downloads and cleans the sources, writes corpus.txt and mine.txt"]
-  main["main<br/>the kl command: opt and score, with the default weights"]
+  main["main<br/>the kl command: opt and score"]
+  model["model<br/>the Glove80 cost model: default weights, key geometry, and reading and printing a layout"]
   kl["kl<br/>n-gram counter, the scorer with its one-pass swap delta, the annealer"]
   sweep["sweep<br/>optimizes once per weight setting"]
   regret["regret<br/>scores every sweep layout under every setting and ranks them by worst-case regret"]
@@ -21,6 +22,8 @@ graph TD
   cmini["cmini<br/>converts cmini layout JSON into base layers to compare against"]
   firmware["firmware<br/>the keymap, its config and the Nix build of glove80.uf2 that GitHub Actions runs"]
 
+  main --> model
+  model --> kl
   main --> kl
   langmap --> zmk
   main -.->|"reads corpus.txt"| corpus
